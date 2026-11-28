@@ -11,18 +11,53 @@ class BasketView extends StatefulWidget {
   const BasketView({super.key});
 
   @override
+
   State<BasketView> createState() {
     return _BasketViewState();
   }
 }
 
 class _BasketViewState extends State<BasketView> {
+  List<Booking> _bookings = [];
+  bool _loading = true;
+  String _errorMessage = '';
+
   String _confirmationMessage = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBookings();
+  }
+
+  Future<void> _loadBookings() async {
+    try {
+      List<Booking> bookings = await MovieDatabase.instance.getAllBookings();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _bookings = bookings;
+        _loading = false;
+      });
+
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _errorMessage = 'Could not load orders: $error';
+        _loading = false;
+      });
+
+
+    }
+  }
 
   String _buildSummary(List<CartItem> items) {
     List<String> parts = [];
     for (CartItem item in items) {
-      parts.add('$item.quantity x ${item.movie.title}');
+      parts.add('${item.quantity} x ${item.movie.title}');
     }
     return parts.join(', '); 
   }
@@ -56,6 +91,7 @@ class _BasketViewState extends State<BasketView> {
         return;
       }
       setState(() {
+        _bookings.insert(0, booking);
         _confirmationMessage = 'Booking $bookingNumber saved';
       });
     } catch (error) {
@@ -66,6 +102,65 @@ class _BasketViewState extends State<BasketView> {
         _confirmationMessage = 'Coulf not save your order $error';
       });
     }
+  }
+
+  Widget _buildBookingCard(Booking booking) {
+    return Card(
+      color: cinemaSurface,
+      margin: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      child: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Booking ${booking.bookingNumber}',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text('£${booking.total.toStringAsFixed(2)}'),
+              ]
+            ),
+            SizedBox(height: 4),
+            Text(booking.summary),
+            SizedBox(height: 4),
+            Text(booking.date, style: TextStyle(fontSize: 12, color: cinemaFontWhite))
+          ],
+        )
+      )
+    );
+  }
+
+  Widget _buildBookingsSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: 15),
+        Text('My Orders', style: TextStyle(fontSize: 12, color: cinemaBrand )),
+        SizedBox(height: 15),
+
+        if (_loading)
+          Center(child: CircularProgressIndicator())
+
+        
+        else if (_errorMessage.isNotEmpty)
+          Text(_errorMessage, style: TextStyle(fontSize: 12))
+
+
+        else if (_bookings.isEmpty)
+          Text(
+            'No Orders Yet...',
+            style: TextStyle(fontSize: 10, color: cinemaFontMuted)
+          )
+
+        else
+          for (Booking booking in _bookings)
+            _buildBookingCard(booking)
+        
+      ]
+    );
   }
 
   Widget _buildEmptyState() {
@@ -189,13 +284,21 @@ class _BasketViewState extends State<BasketView> {
           _buildEmptyState(),
           Text(_confirmationMessage,
               style: TextStyle(
-                  color: cinemaFontMuted, fontWeight: FontWeight.bold))
+                  color: cinemaFontMuted, fontWeight: FontWeight.bold)),
+          _buildBookingsSection()
         ]);
       } else {
-        content = _buildEmptyState();
+        content = Column(children: [
+          _buildEmptyState(),
+          _buildBookingsSection(),
+          ]);
       }
     } else {
-      content = _buildBasketContents(cart, items);
+      content = Column(children: [
+          _buildBasketContents(cart, items),
+          _buildBookingsSection(),
+          ]);
+
     }
 
     return Scaffold(
