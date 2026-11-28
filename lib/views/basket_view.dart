@@ -4,6 +4,8 @@ import 'package:southsea_cinema/models/cart_item.dart';
 import 'package:southsea_cinema/repositories/cart_repository.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
 import 'package:southsea_cinema/widgets/primary_button.dart';
+import 'package:southsea_cinema/models/booking.dart';
+import 'package:southsea_cinema/database/movie_db.dart';
 
 class BasketView extends StatefulWidget {
   const BasketView({super.key});
@@ -16,6 +18,55 @@ class BasketView extends StatefulWidget {
 
 class _BasketViewState extends State<BasketView> {
   String _confirmationMessage = '';
+
+  String _buildSummary(List<CartItem> items) {
+    List<String> parts = [];
+    for (CartItem item in items) {
+      parts.add('$item.quantity x ${item.movie.title}');
+    }
+    return parts.join(', '); 
+  }
+
+  String _formatDate(DateTime now) {
+    String day = now.day.toString().padLeft(2, '0');
+    String month = now.month.toString().padLeft(2, '0');
+    String hour = now.hour.toString().padLeft(2, '0');
+    String minute = now.minute.toString().padLeft(2, '0');
+    return '$day/$month/${now.year} $hour:$minute';
+  }
+
+  Future<void> _checkout(CartRepository cart, List<CartItem> items) async{
+    String summary = _buildSummary(items);
+    double total = cart.getTotalPrice();
+    String date = _formatDate(DateTime.now());
+
+    try {
+      MovieDatabase database = MovieDatabase.instance;
+      int bookingNumber = await database.getNextBookingNumber();
+      Booking booking = Booking(
+        bookingNumber: bookingNumber,
+        summary: summary,
+        total: total,
+        date: date,
+      );
+
+      await database.insertBooking(booking);
+      cart.clear();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _confirmationMessage = 'Booking $bookingNumber saved';
+      });
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _confirmationMessage = 'Coulf not save your order $error';
+      });
+    }
+  }
 
   Widget _buildEmptyState() {
     return Center(
@@ -111,10 +162,7 @@ class _BasketViewState extends State<BasketView> {
         child: PrimaryButton(
             label: 'Checkout',
             onPressed: () {
-              setState(() {
-                cart.clear();
-                _confirmationMessage = 'Order Confirmed!';
-              });
+              _checkout(cart, items);
             })));
 
     if (_confirmationMessage.isNotEmpty) {
