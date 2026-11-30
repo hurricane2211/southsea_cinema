@@ -34,8 +34,7 @@ class Booking {
   factory Booking.fromMap(Map<String, Object?> map) {
     int bookingNumber = map['booking_number'] as int;
     String summary = map['summary'] as String;
-    num totalNumber = num.parse(map['total'] as String);
-    double total = totalNumber.toDouble();
+    double total = (map['total'] as num).toDouble();
     String date = map['date'] as String;
 
     return Booking (

@@ -70,7 +70,7 @@ class MovieDatabase {
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           booking_number INTEGER NOT NULL,
           summary TEXT NOT NULL,
-          total TEXT NOT NULL,
+          total REAL NOT NULL,
           date TEXT NOT NULL
           )''');
     }
