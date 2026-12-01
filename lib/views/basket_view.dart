@@ -72,7 +72,7 @@ class _BasketViewState extends State<BasketView> {
 
   Future<void> _checkout(CartRepository cart, List<CartItem> items) async{
     String summary = _buildSummary(items);
-    double total = cart.getTotalPrice();
+    double total = cart.getTotalPrice() + 4.00;
     String date = _formatDate(DateTime.now());
 
     try {
@@ -99,7 +99,7 @@ class _BasketViewState extends State<BasketView> {
         return;
       }
       setState(() {
-        _confirmationMessage = 'Coulf not save your order $error';
+        _confirmationMessage = 'Could not save your order $error';
       });
     }
   }

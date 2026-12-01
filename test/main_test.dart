@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:southsea_cinema/main.dart';
 import 'package:southsea_cinema/views/home_view.dart';
+import 'package:flutter/foundation.dart';
 
 void main() {
   setUp(() {
@@ -28,4 +29,5 @@ void main() {
       expect(find.byType(ElevatedButton), findsNWidgets(2));
     });
   });
+
 }
