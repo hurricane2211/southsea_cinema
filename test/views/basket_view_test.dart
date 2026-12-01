@@ -8,18 +8,16 @@ import 'package:southsea_cinema/repositories/cart_repository.dart';
 import 'package:southsea_cinema/views/basket_view.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-
-void main (){
-
+void main() {
   Movie movie = Movie(
-          id: 'movie_1',
-          title: 'testmovie',
-          releaseYear: 2026,
-          ageRating: 'PG',
-          description: 'This is a test of the Movie Model',
-          price: 7.50,
-          imagePath: 'assets/images/backrooms2026_poster.png',
-          screening: 'Monday 18th Oct 2032 @ 15:00');
+      id: 'movie_1',
+      title: 'testmovie',
+      releaseYear: 2026,
+      ageRating: 'PG',
+      description: 'This is a test of the Movie Model',
+      price: 7.50,
+      imagePath: 'assets/images/backrooms2026_poster.png',
+      screening: 'Monday 18th Oct 2032 @ 15:00');
 
   setUp(() async {
     CartRepository.instance.clear();
@@ -33,31 +31,28 @@ void main (){
       ),
     );
     MovieDatabase.instance.setDatabase(database);
-
   });
 
   tearDown(() async {
     await MovieDatabase.instance.close();
   });
 
-
-  testWidgets('Checkout saves the booking, clears the basket', (WidgetTester tester) async {
-    CartRepository.instance.addItem(
-      CartItem(movie: movie, quantity: 2)
-    );
+  testWidgets('Checkout saves the booking, clears the basket',
+      (WidgetTester tester) async {
+    CartRepository.instance.addItem(CartItem(movie: movie, quantity: 2));
     await tester.pumpWidget(
       MaterialApp(
         home: BasketView(),
       ),
     );
 
-    await tester.runAsync(() async{
+    await tester.runAsync(() async {
       await tester.tap(find.text('Checkout'));
       await tester.pumpAndSettle();
     });
-    await tester.pumpAndSettle;
+    await tester.pumpAndSettle();
 
-    List<Booking>? bookings = await tester.runAsync(() async{
+    List<Booking>? bookings = await tester.runAsync(() async {
       return await MovieDatabase.instance.getAllBookings();
     });
 
@@ -66,18 +61,15 @@ void main (){
       expect(bookings.length, 1);
       expect(bookings[0].bookingNumber, 1001);
       expect(bookings[0].summary, '2 x testmovie');
-      expect(bookings[0].total, 15.00);
+      expect(bookings[0].total, 19.00);
     }
     expect(CartRepository.instance.getContents(), isEmpty);
     expect(find.text('Booking 1001'), findsOneWidget);
-
-    
   });
 
-  testWidgets('Checkout keeps the basket when saving fails', (WidgetTester tester) async {
-    CartRepository.instance.addItem(
-      CartItem(movie: movie, quantity: 2)
-    );
+  testWidgets('Checkout keeps the basket when saving fails',
+      (WidgetTester tester) async {
+    CartRepository.instance.addItem(CartItem(movie: movie, quantity: 2));
     await tester.runAsync(() async {
       Database database = await MovieDatabase.instance.database;
       await database.execute('DROP TABLE bookings');
@@ -93,7 +85,6 @@ void main (){
     expect(find.text('testmovie'), findsOneWidget);
     expect(find.textContaining('Could not save your order'), findsOneWidget);
   });
-
 
   testWidgets('Bookings are listed newest firest', (
     WidgetTester tester,
@@ -119,7 +110,6 @@ void main (){
 
       await tester.pumpWidget(MaterialApp(home: BasketView()));
       await tester.pumpAndSettle();
-
     });
 
     await tester.pump();
@@ -131,10 +121,10 @@ void main (){
     double newestY = tester.getTopLeft(find.text('Booking 1002')).dy;
     double oldestY = tester.getTopLeft(find.text('Booking 1001')).dy;
     expect(newestY, lessThan(oldestY));
-
   });
 
-  testWidgets('Bookings Section displays empty state when no bookings exist', (WidgetTester tester) async {
+  testWidgets('Bookings Section displays empty state when no bookings exist',
+      (WidgetTester tester) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(MaterialApp(home: BasketView()));
       await tester.pumpAndSettle();

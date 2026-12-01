@@ -5,7 +5,6 @@ class Booking {
   double total;
   String date;
 
-
   Booking({
     this.id,
     required this.bookingNumber,
@@ -14,21 +13,18 @@ class Booking {
     required this.date,
   });
 
-
   Map<String, Object?> toMap() {
-
     Map<String, Object?> data = <String, Object?>{
-    'booking_number': bookingNumber,
-    'summary': summary,
-    'total': total,
-    'date': date,
-  };
+      'booking_number': bookingNumber,
+      'summary': summary,
+      'total': total,
+      'date': date,
+    };
 
-  if (id != null) {
-    data['id'] = id;
-  }
-  return data;
-
+    if (id != null) {
+      data['id'] = id;
+    }
+    return data;
   }
 
   factory Booking.fromMap(Map<String, Object?> map) {
@@ -37,21 +33,12 @@ class Booking {
     double total = (map['total'] as num).toDouble();
     String date = map['date'] as String;
 
-    return Booking (
+    return Booking(
       id: map['id'] as int?,
       bookingNumber: bookingNumber,
       summary: summary,
       total: total,
       date: date,
     );
-
   }
-
-
-  
-
-
-
-
-
 }

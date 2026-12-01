@@ -3,10 +3,7 @@ import 'package:southsea_cinema/database/movie_db.dart';
 import 'package:southsea_cinema/models/booking.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-
-
-void main () {
-
+void main() {
   setUp(() async {
     sqfliteFfiInit();
     Database database = await databaseFactoryFfiNoIsolate.openDatabase(
@@ -17,7 +14,6 @@ void main () {
       ),
     );
     MovieDatabase.instance.setDatabase(database);
-
   });
 
   tearDown(() async {
@@ -30,18 +26,16 @@ void main () {
       summary: summary,
       total: total,
       date: '01/01/2026 10:00',
-
     );
   }
 
   test('insertBooking stores an booking and returns its id', () async {
     int id = await MovieDatabase.instance.insertBooking(
-    buildBooking(1001, '1 x MISSION IMPOSSIBLE: ROGUE NATION', 7.50),
+      buildBooking(1001, '1 x MISSION IMPOSSIBLE: ROGUE NATION', 7.50),
     );
     expect(id, greaterThan(0));
 
-    List<Booking> bookings =
-      await MovieDatabase.instance.getAllBookings();
+    List<Booking> bookings = await MovieDatabase.instance.getAllBookings();
     expect(bookings.length, 1);
     expect(bookings[0].id, id);
     expect(bookings[0].summary, '1 x MISSION IMPOSSIBLE: ROGUE NATION');
@@ -57,7 +51,6 @@ void main () {
 
     expect(await MovieDatabase.instance.getNextBookingNumber(), 1006);
   });
-
 
   test('getAllBookings returns newest booking number first', () async {
     await MovieDatabase.instance.insertBooking(

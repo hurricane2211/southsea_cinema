@@ -1,9 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:southsea_cinema/models/booking.dart';
 
-
-void main () {
-
+void main() {
   Booking booking = Booking(
     bookingNumber: 1004,
     summary: '2 x Mission Impossible: Rogue Nation',
@@ -39,7 +37,6 @@ void main () {
     expect(returned.toMap(), row);
   });
 
-
   test('Whole Number SQLite totals become doubles', () {
     Map<String, Object?> row = booking.toMap();
     row['total'] = 6;
@@ -47,4 +44,4 @@ void main () {
     expect(returned.total, 6.0);
     expect(returned.total, isA<double>());
   });
-} 
+}

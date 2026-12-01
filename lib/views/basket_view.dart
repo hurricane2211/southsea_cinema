@@ -11,7 +11,6 @@ class BasketView extends StatefulWidget {
   const BasketView({super.key});
 
   @override
-
   State<BasketView> createState() {
     return _BasketViewState();
   }
@@ -40,7 +39,6 @@ class _BasketViewState extends State<BasketView> {
         _bookings = bookings;
         _loading = false;
       });
-
     } catch (error) {
       if (!mounted) {
         return;
@@ -49,8 +47,6 @@ class _BasketViewState extends State<BasketView> {
         _errorMessage = 'Could not load orders: $error';
         _loading = false;
       });
-
-
     }
   }
 
@@ -59,7 +55,7 @@ class _BasketViewState extends State<BasketView> {
     for (CartItem item in items) {
       parts.add('${item.quantity} x ${item.movie.title}');
     }
-    return parts.join(', '); 
+    return parts.join(', ');
   }
 
   String _formatDate(DateTime now) {
@@ -70,7 +66,7 @@ class _BasketViewState extends State<BasketView> {
     return '$day/$month/${now.year} $hour:$minute';
   }
 
-  Future<void> _checkout(CartRepository cart, List<CartItem> items) async{
+  Future<void> _checkout(CartRepository cart, List<CartItem> items) async {
     String summary = _buildSummary(items);
     double total = cart.getTotalPrice() + 4.00;
     String date = _formatDate(DateTime.now());
@@ -106,61 +102,46 @@ class _BasketViewState extends State<BasketView> {
 
   Widget _buildBookingCard(Booking booking) {
     return Card(
-      color: cinemaSurface,
-      margin: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Padding(
-        padding: EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        color: cinemaSurface,
+        margin: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        child: Padding(
+            padding: EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Booking ${booking.bookingNumber}',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                Text('£${booking.total.toStringAsFixed(2)}'),
-              ]
-            ),
-            SizedBox(height: 4),
-            Text(booking.summary),
-            SizedBox(height: 4),
-            Text(booking.date, style: TextStyle(fontSize: 12, color: cinemaFontWhite))
-          ],
-        )
-      )
-    );
+                Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Booking ${booking.bookingNumber}',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text('£${booking.total.toStringAsFixed(2)}'),
+                    ]),
+                SizedBox(height: 4),
+                Text(booking.summary),
+                SizedBox(height: 4),
+                Text(booking.date,
+                    style: TextStyle(fontSize: 12, color: cinemaFontWhite))
+              ],
+            )));
   }
 
   Widget _buildBookingsSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(height: 15),
-        Text('My Orders', style: TextStyle(fontSize: 12, color: cinemaBrand )),
-        SizedBox(height: 15),
-
-        if (_loading)
-          Center(child: CircularProgressIndicator())
-
-        
-        else if (_errorMessage.isNotEmpty)
-          Text(_errorMessage, style: TextStyle(fontSize: 12))
-
-
-        else if (_bookings.isEmpty)
-          Text(
-            'No Orders Yet...',
-            style: TextStyle(fontSize: 10, color: cinemaFontMuted)
-          )
-
-        else
-          for (Booking booking in _bookings)
-            _buildBookingCard(booking)
-        
-      ]
-    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SizedBox(height: 15),
+      Text('My Orders', style: TextStyle(fontSize: 12, color: cinemaBrand)),
+      SizedBox(height: 15),
+      if (_loading)
+        Center(child: CircularProgressIndicator())
+      else if (_errorMessage.isNotEmpty)
+        Text(_errorMessage, style: TextStyle(fontSize: 12))
+      else if (_bookings.isEmpty)
+        Text('No Orders Yet...',
+            style: TextStyle(fontSize: 10, color: cinemaFontMuted))
+      else
+        for (Booking booking in _bookings) _buildBookingCard(booking)
+    ]);
   }
 
   Widget _buildEmptyState() {
@@ -291,14 +272,13 @@ class _BasketViewState extends State<BasketView> {
         content = Column(children: [
           _buildEmptyState(),
           _buildBookingsSection(),
-          ]);
+        ]);
       }
     } else {
       content = Column(children: [
-          _buildBasketContents(cart, items),
-          _buildBookingsSection(),
-          ]);
-
+        _buildBasketContents(cart, items),
+        _buildBookingsSection(),
+      ]);
     }
 
     return Scaffold(

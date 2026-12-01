@@ -6,9 +6,9 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 void main() {
-
   setUp(() {
-    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
   });
   testWidgets('SettingsView displays correct fields and switch',
       (WidgetTester tester) async {
@@ -48,7 +48,6 @@ void main() {
     expect(await prefs.getString(prefEmail), 'example@example.com');
     expect(await prefs.getBool(prefNewsLetter), isFalse);
 
-
     await tester.pumpWidget(SizedBox.shrink());
     await tester.pumpWidget(MaterialApp(home: SettingsView()));
     await tester.pumpAndSettle();
@@ -58,12 +57,12 @@ void main() {
 
     Switch reopenedSwitch = tester.widget<Switch>(find.byType(Switch));
     expect(reopenedSwitch.value, isFalse);
-    
-
   });
 
-  testWidgets('SettingsView pre-fills saved settings when opened', (WidgetTester tester) async{
-    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData(<String, Object>{
+  testWidgets('SettingsView pre-fills saved settings when opened',
+      (WidgetTester tester) async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData(<String, Object>{
       prefName: 'John Smith',
       prefAddress: '20 Example Drive',
       prefEmail: 'example@example.com',

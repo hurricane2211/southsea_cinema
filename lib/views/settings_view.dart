@@ -34,12 +34,12 @@ class _SettingsViewState extends State<SettingsView> {
     bool? savedNewsLetter = await prefs.getBool(prefNewsLetter);
 
     String name = '';
-    if (savedName !=null) {
+    if (savedName != null) {
       name = savedName;
     }
 
     String address = '';
-    if (savedAddress !=null) {
+    if (savedAddress != null) {
       address = savedAddress;
     }
 
@@ -49,7 +49,7 @@ class _SettingsViewState extends State<SettingsView> {
     }
 
     bool newsLetter = false;
-    if(savedNewsLetter != null) {
+    if (savedNewsLetter != null) {
       newsLetter = savedNewsLetter;
     }
 
@@ -57,15 +57,13 @@ class _SettingsViewState extends State<SettingsView> {
       return;
     }
 
-    setState((){
+    setState(() {
       _nameController.text = name;
       _addressController.text = address;
       _emailController.text = email;
       _recieveNewsletter = newsLetter;
     });
   }
-
-  
 
   @override
   void initState() {
